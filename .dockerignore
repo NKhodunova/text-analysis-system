@@ -1,0 +1,13 @@
+.venv
+.git
+__pycache__
+.ipynb_checkpoints
+.env
+.DS_Store
+*.zip
+data/
+models/
+results/
+trainer_output/
+notebooks/
+docs/

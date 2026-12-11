@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Text Risk Analyzer</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js" defer></script>
+</head>
+
+<body>
+
+<main class="container">
+
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">TR</div>
+            <div>
+                <h1>Text Risk Analyzer</h1>
+                <p>Исследовательская система анализа текстов</p>
+            </div>
+        </div>
+
+        <div id="apiStatus" class="status">
+            <span class="status-dot"></span>
+            <span id="statusText">Проверка API...</span>
+        </div>
+    </header>
+
+    <section class="intro">
+        <span class="eyebrow">NLP RESEARCH PROJECT</span>
+        <h2>Анализ текстового сообщения</h2>
+        <p>
+            Выберите язык и введите текст для последующей
+            классификации обученной моделью.
+        </p>
+    </section>
+
+    <section class="panel">
+
+        <div class="field">
+            <label for="language">Язык сообщения</label>
+
+            <select id="language">
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <div class="label-row">
+                <label for="textInput">Текст сообщения</label>
+                <span id="charCount">0 / 10000</span>
+            </div>
+
+            <textarea
+                id="textInput"
+                maxlength="10000"
+                placeholder="Введите текст для анализа..."
+            ></textarea>
+        </div>
+
+        <div class="actions">
+            <button id="analyzeBtn" class="primary-button" disabled>
+                Проверить сообщение
+            </button>
+
+            <button id="demoBtn" class="demo-button">
+                Показать пример результата
+            </button>
+
+            <button id="clearBtn" class="secondary-button">
+                Очистить
+            </button>
+        </div>
+
+        <section id="resultPanel" class="result hidden">
+
+            <div class="result-header">
+                <h3 id="resultTitle">Результат</h3>
+                <span id="resultBadge" class="result-badge"></span>
+            </div>
+
+            <div id="scoreBlock" class="score-block hidden">
+
+                <div class="score-heading">
+                    <span>Оценка модели</span>
+                    <strong id="probabilityValue">—</strong>
+                </div>
+
+                <div class="progress-track">
+                    <div id="probabilityBar" class="progress-fill"></div>
+                </div>
+
+                <div class="metrics-grid">
+
+                    <div class="metric">
+                        <span>Порог классификации</span>
+                        <strong id="thresholdValue">—</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Предсказанный класс</span>
+                        <strong id="classValue">—</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p id="resultText"></p>
+            <p id="resultMeta" class="result-meta"></p>
+
+            <div id="disclaimer" class="disclaimer hidden">
+                Демонстрационные данные. Вероятность не вычислена по введённому тексту.
+                Порог 0,593845 взят из валидационной оценки RU-модели;
+                для EN порог ещё не определён. Порог модели не является
+                клиническим порогом оценки риска.
+            </div>
+
+        </section>
+
+    </section>
+
+    <footer>
+        <p>
+            Исследовательский прототип. Не является инструментом
+            медицинской диагностики.
+        </p>
+        <p>Text Risk Analyzer · ВКР</p>
+    </footer>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+.env
+.venv/
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+# Датасеты и локальные данные
+/data/
+
+# Веса моделей и артефакты
+/models/
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Локальные результаты обучения
+/trainer_output/
+/deployment/docker_output/
+
+# Python cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.pyc
+*.pyo
+
+# Логи
+*.log
+
+# Docker runtime output
+/docker_output/
+
+# Локальные архивы
+*.zip
+
+# Учебные и вспомогательные материалы
+/Материалы/
+
+# Временные файлы Microsoft Office
+~$*
