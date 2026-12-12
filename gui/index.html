@@ -4,17 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Text Risk Analyzer</title>
-
     <link rel="stylesheet" href="/static/style.css">
     <script src="/static/app.js" defer></script>
 </head>
 
 <body>
-
 <main class="container">
-
     <header class="header">
         <div class="brand">
             <div class="brand-icon">TR</div>
@@ -23,7 +19,6 @@
                 <p>Исследовательская система анализа текстов</p>
             </div>
         </div>
-
         <div id="apiStatus" class="status">
             <span class="status-dot"></span>
             <span id="statusText">Проверка API...</span>
@@ -33,17 +28,14 @@
     <section class="intro">
         <span class="eyebrow">NLP RESEARCH PROJECT</span>
         <h2>Анализ текстового сообщения</h2>
-        <p>
-            Выберите язык и введите текст для последующей
-            классификации обученной моделью.
-        </p>
+        <p>Выберите язык и введите текст для классификации обученной моделью.
+            Класс 1 соответствует категории «пресуицидальные сигналы» в разметке корпуса;
+            класс 0 — остальным сообщениям.</p>
     </section>
 
     <section class="panel">
-
         <div class="field">
             <label for="language">Язык сообщения</label>
-
             <select id="language">
                 <option value="ru">Русский</option>
                 <option value="en">English</option>
@@ -55,85 +47,101 @@
                 <label for="textInput">Текст сообщения</label>
                 <span id="charCount">0 / 10000</span>
             </div>
-
-            <textarea
-                id="textInput"
-                maxlength="10000"
-                placeholder="Введите текст для анализа..."
-            ></textarea>
+            <textarea id="textInput" maxlength="10000"
+                placeholder="Введите текст для анализа..."></textarea>
         </div>
 
         <div class="actions">
             <button id="analyzeBtn" class="primary-button" disabled>
                 Проверить сообщение
             </button>
-
-            <button id="demoBtn" class="demo-button">
-                Показать пример результата
-            </button>
-
-            <button id="clearBtn" class="secondary-button">
-                Очистить
-            </button>
+            <button id="clearBtn" class="secondary-button">Очистить</button>
         </div>
 
-        <section id="resultPanel" class="result hidden">
-
+        <section id="resultPanel" class="result hidden" aria-live="polite">
             <div class="result-header">
                 <h3 id="resultTitle">Результат</h3>
                 <span id="resultBadge" class="result-badge"></span>
             </div>
 
             <div id="scoreBlock" class="score-block hidden">
-
                 <div class="score-heading">
-                    <span>Оценка модели</span>
-                    <strong id="probabilityValue">—</strong>
+                    <span>Оценка модели для этого текста</span>
+                    <strong id="scoreValue">—</strong>
                 </div>
-
-                <div class="progress-track">
-                    <div id="probabilityBar" class="progress-fill"></div>
-                </div>
-
                 <div class="metrics-grid">
-
                     <div class="metric">
                         <span>Порог классификации</span>
                         <strong id="thresholdValue">—</strong>
                     </div>
-
                     <div class="metric">
                         <span>Предсказанный класс</span>
                         <strong id="classValue">—</strong>
                     </div>
-
                 </div>
-
             </div>
 
             <p id="resultText"></p>
             <p id="resultMeta" class="result-meta"></p>
-
-            <div id="disclaimer" class="disclaimer hidden">
-                Демонстрационные данные. Вероятность не вычислена по введённому тексту.
-                Порог 0,593845 взят из валидационной оценки RU-модели;
-                для EN порог ещё не определён. Порог модели не является
-                клиническим порогом оценки риска.
+            <div id="requestDetails" class="hidden">
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <span>Время обработки на сервере</span>
+                        <strong id="processingValue">—</strong>
+                    </div>
+                    <div class="metric">
+                        <span>Использованная модель</span>
+                        <strong id="modelValue">—</strong>
+                    </div>
+                </div>
+                <p class="result-meta">Первый запрос включает загрузку модели. Время последующих запросов может отличаться.</p>
             </div>
-
+            <details id="textFeatures" class="score-block hidden">
+                <summary>Показать вычисленные признаки текста</summary>
+                <p id="featuresNote" class="result-meta"></p>
+                <div class="metrics-grid">
+                    <div class="metric"><span>Длина текста</span><strong id="textLength">—</strong></div>
+                    <div class="metric"><span>Число слов</span><strong id="wordCount">—</strong></div>
+                    <div class="metric"><span>Средняя длина слова</span><strong id="avgWordLength">—</strong></div>
+                    <div class="metric"><span>Восклицательные знаки</span><strong id="exclamationCount">—</strong></div>
+                    <div class="metric"><span>Вопросительные знаки</span><strong id="questionCount">—</strong></div>
+                    <div class="metric"><span>Цифры</span><strong id="digitCount">—</strong></div>
+                    <div class="metric"><span>Заглавные буквы</span><strong id="uppercaseCount">—</strong></div>
+                    <div class="metric"><span>Эмодзи</span><strong id="emojiCount">—</strong></div>
+                </div>
+            </details>
+            <section id="modelMetrics" class="score-block hidden">
+                <h4>Качество модели на Validation</h4>
+                <div class="metrics-grid">
+                    <div class="metric"><span>Recall · полнота</span><strong id="recallValue">—</strong></div>
+                    <div class="metric"><span>FPR · ложные срабатывания</span><strong id="fprValue">—</strong></div>
+                    <div class="metric"><span>Precision · точность класса 1</span><strong id="precisionValue">—</strong></div>
+                    <div class="metric"><span>F1 · баланс точности и полноты</span><strong id="f1Value">—</strong></div>
+                </div>
+                <p id="metricsSource" class="result-meta"></p>
+                <details class="result-meta">
+                    <summary>Что означают метрики?</summary>
+                    <p>Recall — доля сообщений класса 1, найденных моделью.
+                        FPR — доля сообщений класса 0, ошибочно отнесённых к классу 1.
+                        Precision — доля действительно размеченных как класс 1 среди обнаруженных.
+                        F1 объединяет Precision и Recall в одну метрику.</p>
+                </details>
+            </section>
+            <p id="metricsStatus" class="result-meta hidden"></p>
+            <div id="disclaimer" class="disclaimer hidden">
+                Оценка и порог относятся к выбранной модели. Оценка русского ансамбля
+                не является вероятностью; оценки моделей разных языков несопоставимы.
+                Модель может ошибаться на отдельном сообщении. Класс не является диагнозом
+                или оценкой состояния человека. Метрики относятся к валидационной выборке,
+                а не к введённому тексту.
+            </div>
         </section>
-
     </section>
 
     <footer>
-        <p>
-            Исследовательский прототип. Не является инструментом
-            медицинской диагностики.
-        </p>
+        <p>Исследовательский прототип. Не является инструментом медицинской диагностики.</p>
         <p>Text Risk Analyzer · ВКР</p>
     </footer>
-
 </main>
-
 </body>
 </html>

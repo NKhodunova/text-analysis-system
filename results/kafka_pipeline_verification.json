@@ -1,0 +1,19 @@
+{
+  "new_events": 3,
+  "topics": [
+    "prediction-events-en",
+    "prediction-events-ru"
+  ],
+  "languages": [
+    "en",
+    "ru",
+    "ru"
+  ],
+  "russian_repeat_cache_hit": true,
+  "event_ids": [
+    "4bf4c5fd-fa13-46ab-a2fb-378988e871c8",
+    "bb1fabcc-8258-4c8f-b5e1-87add2b52a56",
+    "54f5697f-b592-4d4b-9fa6-54c8a9f5e4d1"
+  ],
+  "checks_passed": true
+}

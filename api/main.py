@@ -1,10 +1,18 @@
+import csv
 from pathlib import Path
+from time import perf_counter
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+from src.models.prediction_cache import cache_prediction, get_cached_prediction
+from src.models.predictor_en import EN_DIR, load_english_model, predict_english
+from src.models.predictor_ru import ENSEMBLE_DIR, load_russian_models, predict_russian
+from src.models.text_features import numeric_features, prepare_text
+from streaming.producer import publish_prediction_event
 
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -13,23 +21,15 @@ GUI_DIR = PROJECT_DIR / "gui"
 app = FastAPI(
     title="Text Risk Analyzer",
     description="Исследовательская система анализа текстовых сообщений",
-    version="0.2.0"
+    version="0.4.0",
 )
 
-app.mount(
-    "/static",
-    StaticFiles(directory=GUI_DIR),
-    name="static"
-)
+app.mount("/static", StaticFiles(directory=GUI_DIR), name="static")
 
 
 class PredictionRequest(BaseModel):
     language: Literal["ru", "en"]
     text: str = Field(min_length=1, max_length=10000)
-
-
-class DemoRequest(BaseModel):
-    language: Literal["ru", "en"]
 
 
 @app.get("/", include_in_schema=False)
@@ -41,49 +41,105 @@ def index():
 def health():
     return {
         "status": "ok",
-        "models_loaded": False,
-        "message": "API is running. Models are not connected yet."
+        "available_languages": ["ru", "en"],
+        "models_loaded": (
+            load_english_model.cache_info().currsize > 0
+            and load_russian_models.cache_info().currsize > 0
+        ),
+        "message": "Модели загружаются при первом запросе на соответствующем языке.",
+    }
+
+
+@app.get("/model-metrics/{language}")
+def model_metrics(language: Literal["ru", "en"]):
+    """Return the validation metrics saved for the deployed model."""
+    if language == "ru":
+        path = ENSEMBLE_DIR / "svm_rubert_validation_metrics.csv"
+        model_name = "SVM_RuBERT_ensemble"
+    else:
+        path = EN_DIR / "xlm_roberta_en_validation_metrics.csv"
+        model_name = "XLM-RoBERTa EN"
+
+    if not path.is_file():
+        raise HTTPException(status_code=503, detail=f"Файл метрик не найден: {path.name}")
+
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        rows = list(csv.DictReader(file))
+
+    if language == "ru":
+        row = next((item for item in rows if item["model"] == model_name), None)
+    else:
+        row = rows[0] if len(rows) == 1 else None
+    if row is None:
+        raise HTTPException(status_code=503, detail="Строка метрик модели не найдена.")
+
+    # Английский CSV использует заглавные имена столбцов, русский — строчные.
+    columns = (
+        {"recall": "recall", "fpr": "fpr", "precision": "precision", "f1": "f1"}
+        if language == "ru"
+        else {"recall": "Recall", "fpr": "FPR", "precision": "Precision", "f1": "F1"}
+    )
+    return {
+        "language": language,
+        "model": model_name,
+        "split": "Validation",
+        "recall": float(row[columns["recall"]]),
+        "fpr": float(row[columns["fpr"]]),
+        "precision": float(row[columns["precision"]]),
+        "f1": float(row[columns["f1"]]),
+        "source": path.name,
     }
 
 
 @app.post("/predict")
 def predict(request: PredictionRequest):
     text = request.text.strip()
-
     if not text:
         raise HTTPException(
             status_code=422,
-            detail="Текст сообщения не может быть пустым."
+            detail="Текст сообщения не может быть пустым.",
         )
 
-    return {
-        "status": "not_ready",
+    start = perf_counter()
+    model_version = ENSEMBLE_DIR.name if request.language == "ru" else EN_DIR.name
+    cached = get_cached_prediction(request.language, model_version, text)
+    cache_hit = cached is not None
+
+    if cache_hit:
+        prediction = cached["prediction"]
+        features = cached["features"]
+    else:
+        if request.language == "ru":
+            prediction = predict_russian(text)
+        else:
+            prediction = predict_english(text)
+
+        raw_features = numeric_features(prepare_text(text))
+        features = {
+            name: float(value) if name == "avg_word_length" else int(value)
+            for name, value in raw_features.items()
+        }
+        cache_prediction(request.language, model_version, text, prediction, features)
+
+    processing_ms = (perf_counter() - start) * 1000
+
+    response = {
+        "status": "ok",
         "language": request.language,
         "characters": len(text),
-        "message": "Модель пока не подключена. Классификация не выполнялась."
+        "model": prediction["model"],
+        "score": prediction["score"],
+        "threshold": prediction["threshold"],
+        "predicted_class": prediction["predicted_class"],
+        "processing_ms": processing_ms,
+        "cache_hit": cache_hit,
+        "features": features,
+        "class_label": (
+            "Категория «пресуицидальные сигналы» (класс 1)"
+            if prediction["predicted_class"] == 1
+            else "Не отнесено к категории «пресуицидальные сигналы» (класс 0)"
+        ),
+        "message": f"Классификация выполнена моделью {prediction['model']}.",
     }
-
-
-@app.post("/demo-result")
-def demo_result(request: DemoRequest):
-
-    if request.language == "ru":
-        return {
-            "mode": "demo",
-            "language": "ru",
-            "probability": 0.72,
-            "threshold": 0.593845,
-            "predicted_class": 1,
-            "class_label": "Целевой класс (1)",
-            "message": "Условный пример превышения порога классификации."
-        }
-
-    return {
-        "mode": "demo",
-        "language": "en",
-        "probability": None,
-        "threshold": None,
-        "predicted_class": None,
-        "class_label": "Не определён",
-        "message": "Для английской модели порог ещё не установлен."
-    }
+    publish_prediction_event(response)
+    return response
