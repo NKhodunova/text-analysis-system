@@ -1,0 +1,6 @@
+,LR_char,SVM_char,SVM_word_char,SVM_word_char_numeric,XLM_RoBERTa
+LR_char,200,182,173,170,148
+SVM_char,182,200,171,169,142
+SVM_word_char,173,171,194,187,144
+SVM_word_char_numeric,170,169,187,190,142
+XLM_RoBERTa,148,142,144,142,224
