@@ -44,7 +44,7 @@ def load_russian_models():
     return svm, ensemble, tokenizer, model, int(experiment["max_length"])
 
 
-def predict_russian(text: str) -> dict:
+def predict_russian(text: str, features: dict | None = None) -> dict:
     """Classify one text with the validation-selected ensemble and threshold."""
     normalized_text = prepare_text(text)
     if not normalized_text:
@@ -53,7 +53,10 @@ def predict_russian(text: str) -> dict:
     svm, ensemble, tokenizer, model, max_length = load_russian_models()
     columns = svm["feature_columns"]
     text_matrix = svm["vectorizer"].transform([normalized_text])
-    feature_frame = pd.DataFrame([numeric_features(normalized_text)], columns=columns)
+    feature_frame = pd.DataFrame(
+        [features if features is not None else numeric_features(normalized_text)],
+        columns=columns,
+    )
     numeric_matrix = svm["numeric_scaler"].transform(feature_frame)
     combined_matrix = hstack(
         [text_matrix, csr_matrix(numeric_matrix * svm["numeric_weight"])],

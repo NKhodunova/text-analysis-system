@@ -9,9 +9,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.models.prediction_cache import cache_prediction, get_cached_prediction
+from src.models.feature_store import FEATURE_VERSION, get_features
 from src.models.predictor_en import EN_DIR, load_english_model, predict_english
 from src.models.predictor_ru import ENSEMBLE_DIR, load_russian_models, predict_russian
-from src.models.text_features import numeric_features, prepare_text
 from streaming.producer import publish_prediction_event
 
 
@@ -101,24 +101,21 @@ def predict(request: PredictionRequest):
         )
 
     start = perf_counter()
-    model_version = ENSEMBLE_DIR.name if request.language == "ru" else EN_DIR.name
+    model_dir = ENSEMBLE_DIR if request.language == "ru" else EN_DIR
+    model_version = f"{model_dir.name}:features-{FEATURE_VERSION}"
     cached = get_cached_prediction(request.language, model_version, text)
     cache_hit = cached is not None
 
     if cache_hit:
         prediction = cached["prediction"]
         features = cached["features"]
+        feature_source = "prediction_cache"
     else:
+        features, feature_source = get_features(request.language, text)
         if request.language == "ru":
-            prediction = predict_russian(text)
+            prediction = predict_russian(text, features=features)
         else:
             prediction = predict_english(text)
-
-        raw_features = numeric_features(prepare_text(text))
-        features = {
-            name: float(value) if name == "avg_word_length" else int(value)
-            for name, value in raw_features.items()
-        }
         cache_prediction(request.language, model_version, text, prediction, features)
 
     processing_ms = (perf_counter() - start) * 1000
@@ -133,6 +130,7 @@ def predict(request: PredictionRequest):
         "predicted_class": prediction["predicted_class"],
         "processing_ms": processing_ms,
         "cache_hit": cache_hit,
+        "feature_source": feature_source,
         "features": features,
         "class_label": (
             "Категория «пресуицидальные сигналы» (класс 1)"

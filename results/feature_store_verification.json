@@ -1,0 +1,10 @@
+{
+  "validation_message_id": 10,
+  "feature_version": "1.0.0",
+  "feature_count": 8,
+  "first_source": "postgres",
+  "second_source": "redis",
+  "features_match": true,
+  "score_difference": 0.0,
+  "classes_match": true
+}

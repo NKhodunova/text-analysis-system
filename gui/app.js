@@ -74,8 +74,16 @@ function showPrediction(data) {
     resultText.textContent = data.predicted_class === 1
         ? "Модель отнесла текст к категории «пресуицидальные сигналы» (класс 1)."
         : "Модель не отнесла текст к категории «пресуицидальные сигналы» (класс 0).";
+    const featureSources = {
+        redis: "Redis",
+        postgres: "PostgreSQL",
+        computed: "локальный расчёт",
+        prediction_cache: "кэш готового ответа",
+    };
+    const source = featureSources[data.feature_source];
     resultMeta.textContent =
-        `Язык: ${data.language.toUpperCase()} · Символов в запросе: ${data.characters}`;
+        `Язык: ${data.language.toUpperCase()} · Символов в запросе: ${data.characters}`
+        + (source ? ` · Признаки: ${source}` : "");
     scoreValue.textContent = Number(data.score).toFixed(6);
     thresholdValue.textContent = Number(data.threshold).toFixed(6);
     classValue.textContent = data.class_label;
