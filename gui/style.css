@@ -338,3 +338,27 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+/* Метрики на Validation — дополнительная информация, не оценка отдельного текста. */
+.validation-details {
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+.validation-details > summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 600;
+    line-height: 1.5;
+}
+.validation-details > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+.validation-warning {
+    padding: 12px 14px;
+    background: #243248;
+    border-left: 3px solid #d69b48;
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.6;
+}

@@ -110,8 +110,11 @@
                     <div class="metric"><span>Эмодзи</span><strong id="emojiCount">—</strong></div>
                 </div>
             </details>
-            <section id="modelMetrics" class="score-block hidden">
-                <h4>Качество модели на Validation</h4>
+            <details id="modelMetrics" class="score-block validation-details hidden">
+                <summary>Качество модели на Validation · справочная информация</summary>
+                <p class="validation-warning">Эти показатели получены на размеченной валидационной выборке и характеризуют модель в целом. Они не показывают вероятность правильности ответа для введённого сообщения и не гарантируют такого же качества на новых текстах.</p>
+                <p id="metricsStatus" class="result-meta hidden"></p>
+                <div id="metricsContent" class="hidden">
                 <div class="metrics-grid">
                     <div class="metric"><span>Recall · полнота</span><strong id="recallValue">—</strong></div>
                     <div class="metric"><span>FPR · ложные срабатывания</span><strong id="fprValue">—</strong></div>
@@ -126,8 +129,8 @@
                         Precision — доля действительно размеченных как класс 1 среди обнаруженных.
                         F1 объединяет Precision и Recall в одну метрику.</p>
                 </details>
-            </section>
-            <p id="metricsStatus" class="result-meta hidden"></p>
+                </div>
+            </details>
             <div id="disclaimer" class="disclaimer hidden">
                 Оценка и порог относятся к выбранной модели. Оценка русского ансамбля
                 не является вероятностью; оценки моделей разных языков несопоставимы.

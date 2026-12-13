@@ -38,3 +38,9 @@ __pycache__/
 
 # Временные файлы Microsoft Office
 ~$*
+
+/results/en_feature_engineered_full_70_15_15/
+
+.coverage
+htmlcov/
+/gui/*_old.*

@@ -21,6 +21,7 @@ const modelValue = document.getElementById("modelValue");
 const textFeatures = document.getElementById("textFeatures");
 const featuresNote = document.getElementById("featuresNote");
 const modelMetrics = document.getElementById("modelMetrics");
+const metricsContent = document.getElementById("metricsContent");
 const metricsStatus = document.getElementById("metricsStatus");
 const metricsSource = document.getElementById("metricsSource");
 let requestId = 0;
@@ -65,7 +66,9 @@ function showPrediction(data) {
     requestDetails.classList.remove("hidden");
     textFeatures.classList.remove("hidden");
     textFeatures.open = false;
-    modelMetrics.classList.add("hidden");
+    modelMetrics.classList.remove("hidden");
+    modelMetrics.open = false;
+    metricsContent.classList.add("hidden");
     metricsStatus.classList.remove("hidden");
     metricsStatus.textContent = "Загрузка метрик Validation...";
 
@@ -116,7 +119,7 @@ async function showValidationMetrics(selectedLanguage, currentRequest) {
         }
         metricsSource.textContent =
             `Источник: ${metrics.source} · Validation. RU и EN — разные корпуса с разной разметкой.`;
-        modelMetrics.classList.remove("hidden");
+        metricsContent.classList.remove("hidden");
         metricsStatus.classList.add("hidden");
     } catch (error) {
         if (currentRequest !== requestId) return;
