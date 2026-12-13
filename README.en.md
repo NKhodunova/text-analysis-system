@@ -50,7 +50,7 @@ The eight numerical features are `text_length`, `word_count`, `avg_word_length`,
 
 ## 4. Models, thresholds and evaluation
 
-The initial comparison trained Logistic Regression, Linear SVM, GRU and XLM-RoBERTa for each language. Additional RU experiments evaluated TF-IDF and numerical features, Conversational RuBERT and a weighted SVM + Conversational RuBERT ensemble.
+The initial comparison trained Logistic Regression, Linear SVM, GRU and XLM-RoBERTa for each language. Additional RU experiments evaluated TF-IDF and numerical features, Conversational RuBERT and a weighted SVM + Conversational RuBERT ensemble. An additional EN study in [`notebooks/17_en_all_4_models_feature_engineered.ipynb`](notebooks/17_en_all_4_models_feature_engineered.ipynb) repeated the four-model comparison using `mental_heath_feature_engineered.csv` and a stratified 70/15/15 Train/Validation/Test split (`random_state=42`). This is a separate dataset experiment, not a replacement for the deployed EN model.
 
 **Models used by the application:** RU uses Linear SVM (word and character TF-IDF plus eight numerical features) and Conversational RuBERT with weights 0.45/0.55. EN uses XLM-RoBERTa. These deployed configurations differ from some of the earlier models listed in the comparative notebooks.
 
@@ -60,6 +60,8 @@ The evaluation reports accuracy, precision, recall, F1, ROC-AUC, FPR, confusion 
 |---|---:|---:|---:|---:|---:|
 | RU: SVM + Conversational RuBERT | 0.426221 | 79.38% | 14.96% | 48.51% | 60.22% |
 | EN: XLM-RoBERTa | 0.120335 | 94.02% | 14.96% | 64.73% | 76.67% |
+
+On the additional feature-engineered EN dataset, XLM-RoBERTa achieved Validation ROC-AUC **0.9597**, Recall **95.42%**, FPR **14.96%**, and threshold **0.244003**; on Test, ROC-AUC **0.9554**, Recall **94.58%**, FPR **15.90%**. The Test FPR requirement was not met, so the existing EN deployment remains unchanged. Results from the two EN datasets must not be directly compared.
 
 The RU threshold applies to an ensemble **score**, not a probability. The EN threshold applies to the XLM-RoBERTa probability. Their numerical values are not comparable. The recall target is met on EN Validation, but not RU Validation.
 
@@ -104,7 +106,20 @@ python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 
 Open the [interface](http://127.0.0.1:8000) or [interactive API docs](http://127.0.0.1:8000/docs). To rebuild the processed data, run `01_data_preparation.ipynb` and `02_baseline_model.ipynb`, then `python src/data/etl.py`. Training and diagnostic experiments are in `notebooks/`; evaluation artifacts are in `results/`.
 
-## 7. Submission and limitations
+## 7. Automated tests and reproducibility
+
+The `pytest` suite covers FastAPI routes, both predictors, the prediction cache, the Feature Store, Kafka producer/consumer logic, boundary cases and the training pipeline `src/train.py`. The last verified local run completed **80 tests successfully, with 0 failures and 0 skips**, including the optional real EN-model smoke test. Statement coverage for `src/`, `api/` and `streaming/` was **89% (360 of 406 executable lines)** as measured by `coverage.py`.
+
+The EN-model smoke test requires locally installed model artifacts and is enabled using `RUN_MODEL_SMOKE=1`:
+
+```bash
+RUN_MODEL_SMOKE=1 python -m coverage run --source=src,api,streaming -m pytest tests -q
+python -m coverage report -m
+```
+
+Without the downloaded EN weights, the optional smoke test is skipped. Further architecture and research notes are available in [`docs/project_explanatory_note.md`](docs/project_explanatory_note.md).
+
+## 8. Submission and limitations
 
 The training corpora and model weights are distributed through the [project Drive folder](https://drive.google.com/drive/folders/1knU_zeaRerTrOn41_27dCa9PkgEHPon6?usp=sharing). Keep `data/`, `models/`, `.venv/`, `__pycache__/`, `.git/`, local `.env` and temporary files out of the source archive; the learning platform has a **50 MB** upload limit. Upload the presentation separately.
 
